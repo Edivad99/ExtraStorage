@@ -61,6 +61,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamEncoder;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Clearable;
 import net.minecraft.world.Containers;
 import net.minecraft.world.Nameable;
 import net.minecraft.world.entity.player.Inventory;
@@ -75,7 +76,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 public class AdvancedAutocrafterBlockEntity extends AbstractBaseNetworkNodeContainerBlockEntity<PatternProviderNetworkNode>
-    implements ExtendedMenuProvider<AutocrafterData>, StepBehavior, PatternProviderExternalPatternSink,
+    implements Clearable, ExtendedMenuProvider<AutocrafterData>, StepBehavior, PatternProviderExternalPatternSink,
     PatternProviderListener, PlatformNetworkNodeDetailsProvider {
 
   private static final Component PATTERNS_TITLE = createDetailsTranslation("autocrafter.patterns");
@@ -406,6 +407,12 @@ public class AdvancedAutocrafterBlockEntity extends AbstractBaseNetworkNodeConta
       }
       Containers.dropContents(level, pos, drops);
     }
+  }
+
+  @Override
+  public void clearContent() {
+    upgradeContainer.clearContent();
+    patternContainer.clearContent();
   }
 
   void setCustomName(final String name) {

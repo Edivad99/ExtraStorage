@@ -35,6 +35,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamEncoder;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Clearable;
 import net.minecraft.world.Container;
 import net.minecraft.world.Containers;
 import net.minecraft.world.entity.player.Inventory;
@@ -48,7 +49,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.model.data.ModelData;
 
 public class AdvancedImporterBlockEntity extends AbstractCableLikeBlockEntity<ImporterNetworkNode>
-    implements NetworkNodeExtendedMenuProvider<ResourceContainerData>, PlatformNetworkNodeDetailsProvider {
+    implements Clearable, NetworkNodeExtendedMenuProvider<ResourceContainerData>, PlatformNetworkNodeDetailsProvider {
 
   private static final Logger LOGGER = LoggerFactory.getLogger(AdvancedImporterBlockEntity.class);
   private static final String TAG_FILTER_MODE = "fim";
@@ -124,6 +125,11 @@ public class AdvancedImporterBlockEntity extends AbstractCableLikeBlockEntity<Im
     if (level != null) {
       Containers.dropContents(level, pos, upgradeContainer.getDrops());
     }
+  }
+
+  @Override
+  public final void clearContent() {
+    upgradeContainer.clearContent();
   }
 
   @Override

@@ -39,6 +39,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamEncoder;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Clearable;
 import net.minecraft.world.Containers;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -51,7 +52,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.model.data.ModelData;
 
 public class AdvancedExporterBlockEntity extends AbstractCableLikeBlockEntity<ExporterNetworkNode>
-    implements NetworkNodeExtendedMenuProvider<ExporterData>, PlatformNetworkNodeDetailsProvider {
+    implements Clearable, NetworkNodeExtendedMenuProvider<ExporterData>, PlatformNetworkNodeDetailsProvider {
 
   private static final Logger LOGGER = LoggerFactory.getLogger(AdvancedExporterBlockEntity.class);
   private static final String TAG_UPGRADES = "upgr";
@@ -171,6 +172,11 @@ public class AdvancedExporterBlockEntity extends AbstractCableLikeBlockEntity<Ex
     if (level != null) {
       Containers.dropContents(level, pos, upgradeContainer.getDrops());
     }
+  }
+
+  @Override
+  public final void clearContent() {
+    upgradeContainer.clearContent();
   }
 
   @Override

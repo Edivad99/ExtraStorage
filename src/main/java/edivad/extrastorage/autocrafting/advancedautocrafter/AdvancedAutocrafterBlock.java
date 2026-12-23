@@ -20,6 +20,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.Containers;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -79,6 +80,17 @@ public class AdvancedAutocrafterBlock extends AbstractDirectionalBlock<Direction
       final BlockState blockState,
       final BlockEntityType<O> type) {
     return ticker.get(level, type);
+  }
+
+  @Override
+  public void onRemove(final BlockState state, final Level level, final BlockPos pos, final BlockState newState,
+      final boolean moved) {
+    if (!state.is(newState.getBlock())
+        && newState.getBlock() instanceof AdvancedAutocrafterBlock
+        && level.getBlockEntity(pos) instanceof AdvancedAutocrafterBlockEntity autocrafter) {
+      Containers.dropContents(level, pos, autocrafter.getDrops());
+    }
+    super.onRemove(state, level, pos, newState, moved);
   }
 
   @Override

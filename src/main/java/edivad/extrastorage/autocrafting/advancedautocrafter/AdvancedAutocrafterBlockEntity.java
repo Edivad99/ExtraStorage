@@ -533,6 +533,10 @@ public class AdvancedAutocrafterBlockEntity extends AbstractBaseNetworkNodeConta
         connectedMachine.getBlockPos(),
         fakePlayer
     );
+    if (connectedMachineStack.isEmpty()) {
+      invalidateSinkKey();
+      return;
+    }
     sinkKey = new InWorldExternalPatternSinkKey(getName().getString(), connectedMachineStack);
   }
 

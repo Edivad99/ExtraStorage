@@ -203,10 +203,12 @@ public class AdvancedAutocrafterScreen extends AbstractBaseScreen<AdvancedAutocr
   @Override
   public boolean keyPressed(final int key, final int scanCode, final int modifiers) {
     if (nameField != null && editName) {
+      if (nameField.keyPressed(key, scanCode, modifiers)) {
+        return true;
+      }
       if (nameField.isFocused() && saveOrCancel(key)) {
         return true;
       }
-      return nameField.keyPressed(key, scanCode, modifiers);
     }
     return super.keyPressed(key, scanCode, modifiers);
   }
@@ -234,7 +236,8 @@ public class AdvancedAutocrafterScreen extends AbstractBaseScreen<AdvancedAutocr
     }
     final Component chainingTitle = getChainingTitle(getMenu());
     final int chainingTitleX = getChainingTitleX(chainingTitle);
-    if (isHovering(chainingTitleX, titleLabelY, font.width(chainingTitle), font.lineHeight, x, y)) {
+    if (isHovering(chainingTitleX, titleLabelY, font.width(chainingTitle), font.lineHeight, x, y)
+        && nameField != null && !nameField.isFocused()) {
       final Component chainingTooltip = getChainingTooltip();
       Platform.INSTANCE.renderTooltip(
           graphics,

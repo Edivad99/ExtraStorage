@@ -23,6 +23,7 @@ import com.refinedmods.refinedstorage.common.support.SchedulingModeType;
 import com.refinedmods.refinedstorage.common.support.containermenu.NetworkNodeExtendedMenuProvider;
 import com.refinedmods.refinedstorage.common.support.exportingindicator.ExportingIndicator;
 import com.refinedmods.refinedstorage.common.support.exportingindicator.ExportingIndicators;
+import com.refinedmods.refinedstorage.common.support.network.PlatformNetworkNodeTypes;
 import com.refinedmods.refinedstorage.common.support.resource.ResourceContainerData;
 import com.refinedmods.refinedstorage.common.support.resource.ResourceContainerImpl;
 import com.refinedmods.refinedstorage.common.upgrade.UpgradeContainer;
@@ -58,7 +59,7 @@ public class AdvancedExporterBlockEntity extends AbstractCableLikeBlockEntity<Ex
 
   public AdvancedExporterBlockEntity(BlockPos pos, BlockState state) {
     super(ESBlockEntities.ADVANCED_EXPORTER.get(), pos, state,
-        new ExporterNetworkNode(Platform.INSTANCE.getConfig().getExporter().getEnergyUsage()));
+        new ExporterNetworkNode(PlatformNetworkNodeTypes.EXPORTER, Platform.INSTANCE.getConfig().getExporter().getEnergyUsage()));
     this.upgradeContainer = new UpgradeContainer(UpgradeDestinations.EXPORTER, (c, upgradeEnergyUsage) -> {
       final long baseEnergyUsage = Platform.INSTANCE.getConfig().getExporter().getEnergyUsage();
       mainNetworkNode.setEnergyUsage(baseEnergyUsage + upgradeEnergyUsage);

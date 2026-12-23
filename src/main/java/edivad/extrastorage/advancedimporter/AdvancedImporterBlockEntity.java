@@ -19,6 +19,7 @@ import com.refinedmods.refinedstorage.common.support.AbstractDirectionalBlock;
 import com.refinedmods.refinedstorage.common.support.FilterModeSettings;
 import com.refinedmods.refinedstorage.common.support.FilterWithFuzzyMode;
 import com.refinedmods.refinedstorage.common.support.containermenu.NetworkNodeExtendedMenuProvider;
+import com.refinedmods.refinedstorage.common.support.network.PlatformNetworkNodeTypes;
 import com.refinedmods.refinedstorage.common.support.resource.ResourceContainerData;
 import com.refinedmods.refinedstorage.common.support.resource.ResourceContainerImpl;
 import com.refinedmods.refinedstorage.common.upgrade.UpgradeContainer;
@@ -55,7 +56,7 @@ public class AdvancedImporterBlockEntity extends AbstractCableLikeBlockEntity<Im
 
   public AdvancedImporterBlockEntity(BlockPos pos, BlockState state) {
     super(ESBlockEntities.ADVANCED_IMPORTER.get(), pos, state,
-        new ImporterNetworkNode(Platform.INSTANCE.getConfig().getImporter().getEnergyUsage()));
+        new ImporterNetworkNode(PlatformNetworkNodeTypes.IMPORTER, Platform.INSTANCE.getConfig().getImporter().getEnergyUsage()));
     this.filter = FilterWithFuzzyMode.createAndListenForUniqueFilters(
         ResourceContainerImpl.createForFilter(18),
         this::setChanged,

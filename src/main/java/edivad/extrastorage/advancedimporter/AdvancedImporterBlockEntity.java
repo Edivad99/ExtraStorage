@@ -7,13 +7,16 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import com.refinedmods.refinedstorage.api.network.impl.node.importer.CompositeImporterTransferStrategy;
 import com.refinedmods.refinedstorage.api.network.impl.node.importer.ImporterNetworkNode;
+import com.refinedmods.refinedstorage.api.network.node.NetworkNodeDetails;
 import com.refinedmods.refinedstorage.api.network.node.importer.ImporterTransferStrategy;
 import com.refinedmods.refinedstorage.api.resource.ResourceKey;
 import com.refinedmods.refinedstorage.api.resource.filter.FilterMode;
 import com.refinedmods.refinedstorage.common.Platform;
 import com.refinedmods.refinedstorage.common.api.RefinedStorageApi;
 import com.refinedmods.refinedstorage.common.api.importer.ImporterTransferStrategyFactory;
+import com.refinedmods.refinedstorage.common.api.networking.PlatformNetworkNodeDetailsProvider;
 import com.refinedmods.refinedstorage.common.content.ContentNames;
+import com.refinedmods.refinedstorage.common.networking.NetworkNodeDetailsBuilderImpl;
 import com.refinedmods.refinedstorage.common.support.AbstractCableLikeBlockEntity;
 import com.refinedmods.refinedstorage.common.support.AbstractDirectionalBlock;
 import com.refinedmods.refinedstorage.common.support.FilterModeSettings;
@@ -45,7 +48,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.model.data.ModelData;
 
 public class AdvancedImporterBlockEntity extends AbstractCableLikeBlockEntity<ImporterNetworkNode>
-    implements NetworkNodeExtendedMenuProvider<ResourceContainerData> {
+    implements NetworkNodeExtendedMenuProvider<ResourceContainerData>, PlatformNetworkNodeDetailsProvider {
 
   private static final Logger LOGGER = LoggerFactory.getLogger(AdvancedImporterBlockEntity.class);
   private static final String TAG_FILTER_MODE = "fim";
@@ -121,6 +124,14 @@ public class AdvancedImporterBlockEntity extends AbstractCableLikeBlockEntity<Im
     if (level != null) {
       Containers.dropContents(level, pos, upgradeContainer.getDrops());
     }
+  }
+
+  @Override
+  public NetworkNodeDetails wrap(final NetworkNodeDetails details) {
+    return new NetworkNodeDetailsBuilderImpl()
+        .filters(mainNetworkNode.getFilterMode(), filter)
+        .upgrades(upgradeContainer)
+        .build(details);
   }
 
   @Override

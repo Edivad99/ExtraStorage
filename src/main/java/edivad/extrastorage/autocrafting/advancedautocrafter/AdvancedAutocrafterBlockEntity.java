@@ -50,6 +50,7 @@ import com.refinedmods.refinedstorage.common.support.network.AbstractBaseNetwork
 import com.refinedmods.refinedstorage.common.support.network.PlatformNetworkNodeTypes;
 import com.refinedmods.refinedstorage.common.upgrade.UpgradeContainer;
 import com.refinedmods.refinedstorage.common.upgrade.UpgradeDestinations;
+import edivad.extrastorage.setup.Config;
 import edivad.extrastorage.setup.ESBlockEntities;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
@@ -135,7 +136,7 @@ public class AdvancedAutocrafterBlockEntity extends AbstractBaseNetworkNodeConta
         ESBlockEntities.CRAFTER.get(tier).get(),
         pos,
         state,
-        new PatternProviderNetworkNode(PlatformNetworkNodeTypes.AUTOCRAFTER, Platform.INSTANCE.getConfig().getAutocrafter().getEnergyUsage(), tier.getSlots())
+        new PatternProviderNetworkNode(PlatformNetworkNodeTypes.AUTOCRAFTER, Config.AdvancedCrafter.baseEnergy(), tier.getSlots())
     );
     this.tier = tier;
     this.steps = getSteps(tier, 0);
@@ -143,17 +144,12 @@ public class AdvancedAutocrafterBlockEntity extends AbstractBaseNetworkNodeConta
       @Override
       public void setChanged() {
         super.setChanged();
-        final long upgradeEnergyUsage = upgradeContainer.getEnergyUsage();
-        final long baseEnergyUsage = Platform.INSTANCE.getConfig().getAutocrafter().getEnergyUsage();
-        final long patternEnergyUsage = patternContainer.getEnergyUsage();
-        mainNetworkNode.setEnergyUsage(baseEnergyUsage + patternEnergyUsage + upgradeEnergyUsage);
+        updateEnergyUsage(upgradeContainer.getEnergyUsage());
         AdvancedAutocrafterBlockEntity.this.setChanged();
       }
     };
     this.upgradeContainer = new UpgradeContainer(UpgradeDestinations.AUTOCRAFTER, (c, upgradeEnergyUsage) -> {
-      final long baseEnergyUsage = Platform.INSTANCE.getConfig().getAutocrafter().getEnergyUsage();
-      final long patternEnergyUsage = patternContainer.getEnergyUsage();
-      mainNetworkNode.setEnergyUsage(baseEnergyUsage + patternEnergyUsage + upgradeEnergyUsage);
+      updateEnergyUsage(upgradeEnergyUsage);
       final int amountOfSpeedUpgrades = c.getAmount(Items.INSTANCE.getSpeedUpgrade());
       tickRate = getTickRate(amountOfSpeedUpgrades);
       steps = getSteps(tier, amountOfSpeedUpgrades);
@@ -164,6 +160,11 @@ public class AdvancedAutocrafterBlockEntity extends AbstractBaseNetworkNodeConta
     this.mainNetworkNode.setSink(this);
     this.mainNetworkNode.setListener(this);
     this.mainNetworkNode.onAddedIntoContainer(new AutocrafterParentContainer(this));
+  }
+
+  private void updateEnergyUsage(final long upgradeEnergyUsage) {
+    final long patternEnergyUsage = Config.AdvancedCrafter.includePatternEnergy() ? patternContainer.getEnergyUsage() : 0;
+    mainNetworkNode.setEnergyUsage(Config.AdvancedCrafter.baseEnergy() + patternEnergyUsage + upgradeEnergyUsage);
   }
 
   @Override

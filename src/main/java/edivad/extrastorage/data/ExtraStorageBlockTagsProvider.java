@@ -9,6 +9,7 @@ import edivad.extrastorage.storage.AdvancedFluidStorageVariant;
 import edivad.extrastorage.storage.AdvancedItemStorageVariant;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
+import net.minecraft.tags.BlockTags;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
 
@@ -46,6 +47,7 @@ public class ExtraStorageBlockTagsProvider extends BlockTagsProvider {
             ExtraStorageTags.Blocks.FLUID_STORAGE_BLOCKS);
 
     var tags = List.of(
+        BlockTags.MINEABLE_WITH_PICKAXE,
         Tags.Blocks.RELOCATION_NOT_SUPPORTED,
         ExtraStorageTags.Blocks.CARRY_ON_BLACKLIST,
         ExtraStorageTags.Blocks.MEKANISM_BLACKLIST

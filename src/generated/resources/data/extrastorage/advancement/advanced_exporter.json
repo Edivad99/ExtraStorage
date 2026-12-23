@@ -1,0 +1,34 @@
+{
+  "parent": "refinedstorage:exporting",
+  "criteria": {
+    "inv_changed": {
+      "conditions": {
+        "items": [
+          {
+            "items": "extrastorage:advanced_exporter"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.extrastorage.advanced_exporter.desc"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "extrastorage:advanced_exporter"
+    },
+    "title": {
+      "translate": "advancements.extrastorage.advanced_exporter"
+    }
+  },
+  "requirements": [
+    [
+      "inv_changed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

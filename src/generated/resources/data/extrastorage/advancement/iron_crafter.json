@@ -1,4 +1,5 @@
 {
+  "parent": "refinedstorage:autocrafting",
   "criteria": {
     "inv_changed": {
       "conditions": {

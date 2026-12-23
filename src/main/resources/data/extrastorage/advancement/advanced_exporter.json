@@ -1,18 +1,18 @@
 {
-  "parent": "refinedstorage:importing",
+  "parent": "refinedstorage:exporting",
   "display": {
     "announce_to_chat": false,
     "frame": "goal",
     "hidden": false,
     "icon": {
-      "item": "extrastorage:advanced_importer"
+      "id": "extrastorage:advanced_exporter"
     },
     "show_toast": true,
     "title": {
-      "translate": "advancements.extrastorage.advanced_importer"
+      "translate": "advancements.extrastorage.advanced_exporter"
     },
     "description": {
-      "translate": "advancements.extrastorage.advanced_importer.desc"
+      "translate": "advancements.extrastorage.advanced_exporter.desc"
     }
   },
   "criteria": {
@@ -22,7 +22,7 @@
         "items": [
           {
             "items": [
-              "extrastorage:advanced_importer"
+              "extrastorage:advanced_exporter"
             ]
           }
         ]

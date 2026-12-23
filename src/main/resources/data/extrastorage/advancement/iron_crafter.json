@@ -5,7 +5,7 @@
     "frame": "challenge",
     "hidden": false,
     "icon": {
-      "item": "extrastorage:iron_crafter"
+      "id": "extrastorage:iron_crafter"
     },
     "show_toast": true,
     "title": {

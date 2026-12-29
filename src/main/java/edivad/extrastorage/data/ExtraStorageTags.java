@@ -50,10 +50,6 @@ public class ExtraStorageTags {
     private static TagKey<Block> mekanismTag(String name) {
       return BlockTags.create(Identifier.fromNamespaceAndPath("mekanism", name));
     }
-
-    private static TagKey<Block> packingTapeTag(String name) {
-      return BlockTags.create(Identifier.fromNamespaceAndPath("packingtape", name));
-    }
   }
 
   public static class Items {

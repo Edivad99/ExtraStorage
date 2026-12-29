@@ -12,8 +12,6 @@ import com.refinedmods.refinedstorage.api.network.impl.node.storage.StorageNetwo
 import com.refinedmods.refinedstorage.api.network.node.MergedNetworkNodeDetails;
 import com.refinedmods.refinedstorage.api.network.node.NetworkNodeDetails;
 import com.refinedmods.refinedstorage.api.resource.ResourceKey;
-import com.refinedmods.refinedstorage.api.resource.filter.FilterMode;
-import com.refinedmods.refinedstorage.api.storage.AccessMode;
 import com.refinedmods.refinedstorage.api.storage.Storage;
 import com.refinedmods.refinedstorage.api.storage.limited.LimitedStorage;
 import com.refinedmods.refinedstorage.common.api.RefinedStorageApi;
@@ -23,7 +21,6 @@ import com.refinedmods.refinedstorage.common.api.storage.StorageBlockData;
 import com.refinedmods.refinedstorage.common.api.storage.StorageBlockEntity;
 import com.refinedmods.refinedstorage.common.api.storage.StorageBlockProvider;
 import com.refinedmods.refinedstorage.common.api.storage.StorageRepository;
-import com.refinedmods.refinedstorage.common.api.support.resource.ResourceContainer;
 import com.refinedmods.refinedstorage.common.content.DataComponents;
 import com.refinedmods.refinedstorage.common.networking.NetworkNodeDetailsBuilderImpl;
 import com.refinedmods.refinedstorage.common.storage.MergedStorageContentsElement;
@@ -209,31 +206,10 @@ public class AdvancedStorageBlockBlockEntity extends AbstractBaseNetworkNodeCont
     mainNetworkNode.getStorageConfiguration().setFilters(filters);
   }
 
-  void setFilterMode(final FilterMode mode) {
-    mainNetworkNode.getStorageConfiguration().setFilterMode(mode);
-    setChanged();
-  }
-
-  void setFuzzyMode(final boolean fuzzyMode) {
-    filter.setFuzzyMode(fuzzyMode);
-  }
-
-  void setAccessMode(final AccessMode accessMode) {
-    mainNetworkNode.getStorageConfiguration().setAccessMode(accessMode);
-  }
-
-  void setVoidExcess(final boolean voidExcess) {
-    mainNetworkNode.getStorageConfiguration().setVoidExcess(voidExcess);
-  }
-
   @Override
   @Nullable
   public UUID getStorageId() {
     return storageId;
-  }
-
-  protected final ResourceContainer getFilterContainer() {
-    return filter.getFilterContainer();
   }
 
   @Override

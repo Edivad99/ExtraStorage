@@ -15,6 +15,7 @@ import com.refinedmods.refinedstorage.api.resource.ResourceKey;
 import com.refinedmods.refinedstorage.api.resource.filter.FilterMode;
 import com.refinedmods.refinedstorage.api.storage.AccessMode;
 import com.refinedmods.refinedstorage.api.storage.Storage;
+import com.refinedmods.refinedstorage.api.storage.limited.LimitedStorage;
 import com.refinedmods.refinedstorage.common.api.RefinedStorageApi;
 import com.refinedmods.refinedstorage.common.api.networking.PlatformNetworkNodeDetailsProvider;
 import com.refinedmods.refinedstorage.common.api.storage.SerializableStorage;
@@ -23,17 +24,21 @@ import com.refinedmods.refinedstorage.common.api.storage.StorageBlockEntity;
 import com.refinedmods.refinedstorage.common.api.storage.StorageBlockProvider;
 import com.refinedmods.refinedstorage.common.api.storage.StorageRepository;
 import com.refinedmods.refinedstorage.common.api.support.resource.ResourceContainer;
+import com.refinedmods.refinedstorage.common.content.DataComponents;
 import com.refinedmods.refinedstorage.common.networking.NetworkNodeDetailsBuilderImpl;
 import com.refinedmods.refinedstorage.common.storage.MergedStorageContentsElement;
 import com.refinedmods.refinedstorage.common.storage.StorageConfigurationContainerImpl;
+import com.refinedmods.refinedstorage.common.support.AnalogOutputSignal;
 import com.refinedmods.refinedstorage.common.support.FilterWithFuzzyMode;
 import com.refinedmods.refinedstorage.common.support.containermenu.NetworkNodeExtendedMenuProvider;
 import com.refinedmods.refinedstorage.common.support.network.AbstractBaseNetworkNodeContainerBlockEntity;
 import com.refinedmods.refinedstorage.common.support.network.PlatformNetworkNodeTypes;
 import com.refinedmods.refinedstorage.common.support.resource.ResourceContainerData;
 import com.refinedmods.refinedstorage.common.support.resource.ResourceContainerImpl;
+import com.refinedmods.refinedstorage.common.support.tooltip.ConfigurationTooltipBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamEncoder;
@@ -57,6 +62,11 @@ public class AdvancedStorageBlockBlockEntity extends AbstractBaseNetworkNodeCont
   private final FilterWithFuzzyMode filter;
   private final Component displayName;
   private final StorageBlockProvider storageBlockProvider;
+  private final AnalogOutputSignal analogOutputSignal = new AnalogOutputSignal(
+      this,
+      () -> mainNetworkNode.getStored(LimitedStorage.class::isInstance),
+      () -> mainNetworkNode.getCapacity(LimitedStorage.class::isInstance)
+  );
 
   @Nullable
   private UUID storageId;
@@ -101,6 +111,14 @@ public class AdvancedStorageBlockBlockEntity extends AbstractBaseNetworkNodeCont
     mainNetworkNode.setProvider(this);
   }
 
+  void updateAnalogOutputSignalIfNecessary() {
+    analogOutputSignal.updateIfNecessary();
+  }
+
+  int getAnalogOutputSignal() {
+    return analogOutputSignal.get();
+  }
+
   @Override
   public void loadAdditional(final ValueInput input) {
     input.read(TAG_STORAGE_ID, UUIDUtil.CODEC).ifPresent(this::setStorageId);
@@ -114,12 +132,33 @@ public class AdvancedStorageBlockBlockEntity extends AbstractBaseNetworkNodeCont
     filter.read(input);
   }
 
+  static void addConfigurationToTooltip(final ValueInput input,
+      final ConfigurationTooltipBuilder builder) {
+    addRedstoneModeToTooltip(input, builder);
+    StorageConfigurationContainerImpl.addToTooltip(input, builder);
+    FilterWithFuzzyMode.addToTooltip(input, builder);
+  }
+
   @Override
   public void saveAdditional(final ValueOutput output) {
     super.saveAdditional(output);
     if (storageId != null) {
       output.store(TAG_STORAGE_ID, UUIDUtil.CODEC, storageId);
     }
+  }
+
+  // Keeps the storage reference on the item when the block is dismantled with a wrench. Without it, the item is
+  // treated as empty when it is disassembled or upgraded, and the stored resources are lost.
+  @Override
+  protected void collectImplicitComponents(final DataComponentMap.Builder components) {
+    super.collectImplicitComponents(components);
+    components.set(DataComponents.INSTANCE.getStorageReference(), storageId);
+  }
+
+  @Override
+  public void removeComponentsFromTag(final ValueOutput output) {
+    super.removeComponentsFromTag(output);
+    output.discard(TAG_STORAGE_ID);
   }
 
   @Override

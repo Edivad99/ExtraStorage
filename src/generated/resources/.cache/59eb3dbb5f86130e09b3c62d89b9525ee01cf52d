@@ -1,6 +1,6 @@
-// 26.1.2	2026-06-24T20:34:28.020217	Loot Tables
-4bf1615e0535b4dbbe27b32e604a15c840557627 data/extrastorage/loot_table/blocks/advanced_exporter.json
-d944da1767f47e9aaf6da217a37d07a9f01b9b6e data/extrastorage/loot_table/blocks/advanced_importer.json
+// 26.1.2	2026-12-28T20:50:05.957167	Loot Tables
+9d9bcaac3f2ad26a3d5ac843412721ca130d9d1b data/extrastorage/loot_table/blocks/advanced_exporter.json
+0bc68aba0a89344259bf8b979fa473d6b8048d18 data/extrastorage/loot_table/blocks/advanced_importer.json
 727fce8443844db3a4231af4c763e962f9b2da61 data/extrastorage/loot_table/blocks/block_1024k.json
 cd12b6e8ca6b1a16c7e03f808861f8430bce4a5a data/extrastorage/loot_table/blocks/block_1048576b_fluid.json
 29a9440413bf05aaa5dc0a69ae3ee77dd2c0e2c6 data/extrastorage/loot_table/blocks/block_16384b_fluid.json

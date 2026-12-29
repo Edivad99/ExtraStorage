@@ -12,6 +12,7 @@ import com.refinedmods.refinedstorage.common.storage.StorageTypes;
 import com.refinedmods.refinedstorage.common.storage.StorageVariant;
 import com.refinedmods.refinedstorage.common.storage.UpgradeableStorageContainer;
 import com.refinedmods.refinedstorage.common.support.resource.FluidResource;
+import com.refinedmods.refinedstorage.common.support.tooltip.ConfigurationTooltipComponent;
 import com.refinedmods.refinedstorage.common.util.IdentifierUtil;
 import edivad.extrastorage.setup.ESItems;
 import edivad.extrastorage.storage.AdvancedFluidStorageVariant;
@@ -87,7 +88,9 @@ public class AdvancedFluidStorageBlockBlockItem extends AbstractStorageContainer
 
   @Override
   public Optional<TooltipComponent> getTooltipImage(final ItemStack stack) {
-    return Optional.of(new HelpTooltipComponent(helpText));
+    return ConfigurationTooltipComponent.create(stack,
+            AdvancedStorageBlockBlockEntity::addConfigurationToTooltip, helpText)
+        .or(() -> Optional.of(new HelpTooltipComponent(helpText)));
   }
 
   @Override

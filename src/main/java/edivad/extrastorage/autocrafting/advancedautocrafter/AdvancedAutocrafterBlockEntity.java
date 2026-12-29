@@ -48,6 +48,7 @@ import com.refinedmods.refinedstorage.common.support.FilteredContainer;
 import com.refinedmods.refinedstorage.common.support.containermenu.ExtendedMenuProvider;
 import com.refinedmods.refinedstorage.common.support.network.AbstractBaseNetworkNodeContainerBlockEntity;
 import com.refinedmods.refinedstorage.common.support.network.PlatformNetworkNodeTypes;
+import com.refinedmods.refinedstorage.common.support.tooltip.ConfigurationTooltipBuilder;
 import com.refinedmods.refinedstorage.common.upgrade.UpgradeContainer;
 import com.refinedmods.refinedstorage.common.upgrade.UpgradeDestinations;
 import edivad.extrastorage.setup.Config;
@@ -98,6 +99,7 @@ public class AdvancedAutocrafterBlockEntity extends AbstractBaseNetworkNodeConta
   private static final Logger LOGGER = LoggerFactory.getLogger(AdvancedAutocrafterBlockEntity.class);
 
   private static final int MAX_CHAINED_AUTOCRAFTERS = 8;
+  private static final Component TOOLTIP_PATTERNS = createTranslation("misc", "configuration.autocrafter.patterns");
   private static final String TAG_UPGRADES = "upgr";
   private static final String TAG_PATTERNS = "patterns";
   private static final String TAG_LOCK_MODE = "lm";
@@ -379,6 +381,25 @@ public class AdvancedAutocrafterBlockEntity extends AbstractBaseNetworkNodeConta
         .orElse(LockMode.NEVER);
     input.getInt(TAG_PRIORITY).ifPresent(mainNetworkNode::setPriority);
     visibleToTheAutocrafterManager = input.getBooleanOr(TAG_VISIBLE_TO_THE_AUTOCRAFTER_MANAGER, true);
+  }
+
+  static void addConfigurationToTooltip(final ValueInput input,
+      final ConfigurationTooltipBuilder builder) {
+    final LockMode lockMode = input.getInt(TAG_LOCK_MODE)
+        .map(LockModeSettings::getLockMode)
+        .orElse(LockMode.NEVER);
+    if (lockMode != LockMode.NEVER) {
+      builder.text(createTranslation("misc", "configuration.autocrafter.lock_mode",
+          createTranslation("gui", "autocrafter.lock_mode." + lockMode.name().toLowerCase(Locale.ROOT))));
+    }
+    final int priority = input.getIntOr(TAG_PRIORITY, 0);
+    builder.priority(priority, priority);
+    if (!input.getBooleanOr(TAG_VISIBLE_TO_THE_AUTOCRAFTER_MANAGER, true)) {
+      builder.text(createTranslation("misc", "configuration.autocrafter.hidden_from_the_autocrafter_manager"));
+    }
+    input.read(TAG_PATTERNS, ItemContainerContents.CODEC)
+        .ifPresent(patterns -> builder.items(TOOLTIP_PATTERNS, patterns.allItemsCopyStream().toList()));
+    input.read(TAG_UPGRADES, ItemContainerContents.CODEC).ifPresent(builder::upgrades);
   }
 
   @Override

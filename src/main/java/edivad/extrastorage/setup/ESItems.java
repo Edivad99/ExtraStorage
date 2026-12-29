@@ -2,7 +2,6 @@ package edivad.extrastorage.setup;
 
 import java.util.HashMap;
 import java.util.Map;
-import com.refinedmods.refinedstorage.common.support.BaseBlockItem;
 import edivad.extrastorage.ExtraStorage;
 import edivad.extrastorage.autocrafting.advancedautocrafter.AdvancedAutocrafterBlockItem;
 import edivad.extrastorage.autocrafting.advancedautocrafter.CrafterTier;
@@ -30,10 +29,10 @@ public class ESItems {
       DeferredRegister.createItems(ExtraStorage.ID);
   public static final DeferredItem<Item> ADVANCED_EXPORTER =
       ITEMS.register("advanced_exporter",
-          identifier -> new BaseBlockItem(identifier, ESBlocks.ADVANCED_EXPORTER.get()));
+          () -> ESBlocks.ADVANCED_EXPORTER.get().createBlockItem());
   public static final DeferredItem<Item> ADVANCED_IMPORTER =
       ITEMS.register("advanced_importer",
-          identifier -> new BaseBlockItem(identifier, ESBlocks.ADVANCED_IMPORTER.get()));
+          () -> ESBlocks.ADVANCED_IMPORTER.get().createBlockItem());
 
   public static final DeferredItem<Item> RAW_NEURAL_PROCESSOR =
       ITEMS.registerItem("raw_neural_processor", Item::new);

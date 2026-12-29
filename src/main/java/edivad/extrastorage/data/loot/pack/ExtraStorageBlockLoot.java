@@ -1,6 +1,7 @@
 package edivad.extrastorage.data.loot.pack;
 
 import java.util.Set;
+import com.refinedmods.refinedstorage.common.support.CableAttachmentLootPoolEntry;
 import edivad.extrastorage.loottable.StorageBlockLootFunction;
 import edivad.extrastorage.setup.ESBlocks;
 import net.minecraft.core.HolderLookup;
@@ -31,8 +32,8 @@ public class ExtraStorageBlockLoot extends BlockLootSubProvider {
         block -> genBlockItemLootTableWithFunction(block.get(), StorageBlockLootFunction::new));
     ESBlocks.FLUID_STORAGE.values().forEach(
         block -> genBlockItemLootTableWithFunction(block.get(), StorageBlockLootFunction::new));
-    drop(ESBlocks.ADVANCED_EXPORTER.get());
-    drop(ESBlocks.ADVANCED_IMPORTER.get());
+    dropCable(ESBlocks.ADVANCED_EXPORTER.get());
+    dropCable(ESBlocks.ADVANCED_IMPORTER.get());
   }
 
   private void genBlockItemLootTableWithFunction(Block block, LootItemFunction.Builder builder) {
@@ -47,6 +48,14 @@ public class ExtraStorageBlockLoot extends BlockLootSubProvider {
   private void drop(final Block block) {
     add(block, createSingleItemTable(block)
         .apply(copyName()));
+  }
+
+  private void dropCable(final Block block) {
+    add(block, LootTable.lootTable()
+        .withPool(applyExplosionCondition(block, LootPool.lootPool()
+            .add(LootItem.lootTableItem(block).apply(copyName()))))
+        .withPool(applyExplosionCondition(block, LootPool.lootPool()
+            .add(CableAttachmentLootPoolEntry.builder()))));
   }
 
   private static CopyComponentsFunction.Builder copyName() {

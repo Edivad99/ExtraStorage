@@ -29,6 +29,7 @@ import com.refinedmods.refinedstorage.common.support.exportingindicator.Exportin
 import com.refinedmods.refinedstorage.common.support.network.PlatformNetworkNodeTypes;
 import com.refinedmods.refinedstorage.common.support.resource.ResourceContainerData;
 import com.refinedmods.refinedstorage.common.support.resource.ResourceContainerImpl;
+import com.refinedmods.refinedstorage.common.support.tooltip.ConfigurationTooltipBuilder;
 import com.refinedmods.refinedstorage.common.upgrade.UpgradeContainer;
 import com.refinedmods.refinedstorage.common.upgrade.UpgradeDestinations;
 import com.refinedmods.refinedstorage.neoforge.support.render.ModelProperties;
@@ -46,6 +47,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -147,6 +150,13 @@ public class AdvancedExporterBlockEntity extends AbstractCableLikeBlockEntity<Ex
     filter.read(input);
   }
 
+  static void addConfigurationToTooltip(final ValueInput input, final ConfigurationTooltipBuilder builder) {
+    addRedstoneModeToTooltip(input, builder);
+    SchedulingModeContainer.addToTooltip(input, builder);
+    FilterWithFuzzyMode.addToTooltip(input, builder);
+    input.read(TAG_UPGRADES, ItemContainerContents.CODEC).ifPresent(builder::upgrades);
+  }
+
   public void setSchedulingModeType(final SchedulingModeType type) {
     schedulingModeContainer.setType(type);
   }
@@ -241,5 +251,10 @@ public class AdvancedExporterBlockEntity extends AbstractCableLikeBlockEntity<Ex
   @Override
   public ModelData getModelData() {
     return ModelData.builder().with(ModelProperties.CABLE_CONNECTIONS, connections).build();
+  }
+
+  @Override
+  public void applyStructureRotation(final Mirror mirror, final Rotation rotation) {
+    transform(mirror, rotation);
   }
 }

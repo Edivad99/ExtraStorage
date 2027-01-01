@@ -1,5 +1,6 @@
 package edivad.extrastorage.advancedexporter;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -14,8 +15,11 @@ import com.refinedmods.refinedstorage.common.Platform;
 import com.refinedmods.refinedstorage.common.api.RefinedStorageApi;
 import com.refinedmods.refinedstorage.common.api.exporter.ExporterTransferStrategyFactory;
 import com.refinedmods.refinedstorage.common.api.networking.PlatformNetworkNodeDetailsProvider;
+import com.refinedmods.refinedstorage.common.api.storage.root.FuzzyRootStorage;
 import com.refinedmods.refinedstorage.common.api.support.resource.ResourceContainer;
+import com.refinedmods.refinedstorage.common.autocrafting.OwnedAutocraftingTasksCodec;
 import com.refinedmods.refinedstorage.common.content.ContentNames;
+import com.refinedmods.refinedstorage.common.content.Items;
 import com.refinedmods.refinedstorage.common.exporter.ExporterData;
 import com.refinedmods.refinedstorage.common.networking.NetworkNodeDetailsBuilderImpl;
 import com.refinedmods.refinedstorage.common.support.AbstractCableLikeBlockEntity;
@@ -59,6 +63,7 @@ public class AdvancedExporterBlockEntity extends AbstractCableLikeBlockEntity<Ex
 
   private static final Logger LOGGER = LoggerFactory.getLogger(AdvancedExporterBlockEntity.class);
   private static final String TAG_UPGRADES = "upgr";
+  private static final String TAG_AUTOCRAFTING_TASKS = "autocraftingTasks";
 
   private final UpgradeContainer upgradeContainer;
   private final FilterWithFuzzyMode filter;
@@ -67,6 +72,7 @@ public class AdvancedExporterBlockEntity extends AbstractCableLikeBlockEntity<Ex
   public AdvancedExporterBlockEntity(BlockPos pos, BlockState state) {
     super(ESBlockEntities.ADVANCED_EXPORTER.get(), pos, state,
         new ExporterNetworkNode(PlatformNetworkNodeTypes.EXPORTER, Platform.INSTANCE.getConfig().getExporter().getEnergyUsage()));
+    this.mainNetworkNode.setAutocraftingTasksListener(this::setChanged);
     this.upgradeContainer = new UpgradeContainer(UpgradeDestinations.EXPORTER, (c, upgradeEnergyUsage) -> {
       final long baseEnergyUsage = Platform.INSTANCE.getConfig().getExporter().getEnergyUsage();
       mainNetworkNode.setEnergyUsage(baseEnergyUsage + upgradeEnergyUsage);
@@ -102,6 +108,10 @@ public class AdvancedExporterBlockEntity extends AbstractCableLikeBlockEntity<Ex
     final ExporterTransferStrategy strategy = createStrategy(level, direction);
     LOGGER.debug("Initialized exporter at {} with strategy {}", worldPosition, strategy);
     mainNetworkNode.setTransferStrategy(strategy);
+    mainNetworkNode.setAutocrafting(upgradeContainer.has(Items.INSTANCE.getAutocraftingUpgrade()));
+    mainNetworkNode.setExpander(filter.isFuzzyMode()
+        ? FuzzyRootStorage.expander()
+        : (_, resource) -> Collections.singletonList(resource));
   }
 
   private ExporterTransferStrategy createStrategy(final ServerLevel serverLevel, final Direction direction) {
@@ -116,8 +126,7 @@ public class AdvancedExporterBlockEntity extends AbstractCableLikeBlockEntity<Ex
                 serverLevel,
                 sourcePosition,
                 incomingDirection,
-                upgradeContainer,
-                filter.isFuzzyMode()
+                upgradeContainer
             )
         ));
     return new CompositeExporterTransferStrategy(strategies);
@@ -128,11 +137,14 @@ public class AdvancedExporterBlockEntity extends AbstractCableLikeBlockEntity<Ex
     super.saveAdditional(output);
     output.store(TAG_UPGRADES, ItemContainerContents.CODEC,
         ItemContainerContents.fromItems(upgradeContainer.getItems()));
+    output.store(TAG_AUTOCRAFTING_TASKS, OwnedAutocraftingTasksCodec.CODEC, mainNetworkNode.getAutocraftingTasks());
   }
 
   @Override
   public void loadAdditional(final ValueInput input) {
     input.read(TAG_UPGRADES, ItemContainerContents.CODEC).ifPresent(upgradeContainer::load);
+    input.read(TAG_AUTOCRAFTING_TASKS, OwnedAutocraftingTasksCodec.CODEC)
+        .ifPresent(mainNetworkNode::setAutocraftingTasks);
     super.loadAdditional(input);
   }
 
@@ -216,7 +228,7 @@ public class AdvancedExporterBlockEntity extends AbstractCableLikeBlockEntity<Ex
     );
   }
 
-  private ExportingIndicator toExportingIndicator(@Nullable final ExporterTransferStrategy.Result result) {
+  private ExportingIndicator toExportingIndicator(@Nullable final ExporterNetworkNode.Result result) {
     return switch (result) {
       case DESTINATION_DOES_NOT_ACCEPT -> ExportingIndicator.DESTINATION_DOES_NOT_ACCEPT_RESOURCE;
       case RESOURCE_MISSING -> ExportingIndicator.RESOURCE_MISSING;

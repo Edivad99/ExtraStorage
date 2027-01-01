@@ -2,7 +2,8 @@ package edivad.extrastorage.advancedexporter;
 
 import java.util.Map;
 import java.util.Objects;
-import com.refinedmods.refinedstorage.api.network.Network;
+import org.jetbrains.annotations.Nullable;
+import com.refinedmods.refinedstorage.api.core.Action;
 import com.refinedmods.refinedstorage.api.network.node.exporter.ExporterTransferStrategy;
 import com.refinedmods.refinedstorage.api.resource.ResourceKey;
 import com.refinedmods.refinedstorage.api.storage.Actor;
@@ -22,15 +23,32 @@ class CompositeExporterTransferStrategy implements ExporterTransferStrategy {
   }
 
   @Override
-  public Result transfer(final ResourceKey resource, final Actor actor, final Network network) {
+  public long insert(final ResourceKey resource, final long amount, final Action action, final Actor actor) {
+    final ExporterTransferStrategy strategy = getStrategy(resource);
+    return strategy == null ? 0 : strategy.insert(resource, amount, action, actor);
+  }
+
+  @Override
+  public long getTransferQuota(final ResourceKey resource) {
+    final ExporterTransferStrategy strategy = getStrategy(resource);
+    return strategy == null ? 0 : strategy.getTransferQuota(resource);
+  }
+
+  @Override
+  public long getAutocraftingAmount(final ResourceKey resource) {
+    final ExporterTransferStrategy strategy = getStrategy(resource);
+    return strategy == null ? 0 : strategy.getAutocraftingAmount(resource);
+  }
+
+  @Nullable
+  private ExporterTransferStrategy getStrategy(final ResourceKey resource) {
     final Class<? extends ResourceKey> resourceClass = resource.getClass();
     if (resourceClass == ItemResource.class) {
-      return fastItemStrategy.transfer(resource, actor, network);
+      return fastItemStrategy;
     }
     if (resourceClass == FluidResource.class) {
-      return fastFluidStrategy.transfer(resource, actor, network);
+      return fastFluidStrategy;
     }
-    final ExporterTransferStrategy strategy = strategies.get(resourceClass);
-    return strategy == null ? Result.DESTINATION_DOES_NOT_ACCEPT : strategy.transfer(resource, actor, network);
+    return strategies.get(resourceClass);
   }
 }

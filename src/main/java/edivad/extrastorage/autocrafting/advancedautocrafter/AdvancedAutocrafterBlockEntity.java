@@ -10,15 +10,10 @@ import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 import org.jetbrains.annotations.Nullable;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import com.refinedmods.refinedstorage.api.autocrafting.Pattern;
 import com.refinedmods.refinedstorage.api.autocrafting.task.ExternalPatternSink;
 import com.refinedmods.refinedstorage.api.autocrafting.task.ExternalPatternSinkId;
 import com.refinedmods.refinedstorage.api.autocrafting.task.StepBehavior;
-import com.refinedmods.refinedstorage.api.autocrafting.task.Task;
-import com.refinedmods.refinedstorage.api.autocrafting.task.TaskImpl;
-import com.refinedmods.refinedstorage.api.autocrafting.task.TaskSnapshot;
 import com.refinedmods.refinedstorage.api.core.Action;
 import com.refinedmods.refinedstorage.api.network.Network;
 import com.refinedmods.refinedstorage.api.network.autocrafting.AutocraftingNetworkComponent;
@@ -41,6 +36,7 @@ import com.refinedmods.refinedstorage.common.autocrafting.autocrafter.Autocrafte
 import com.refinedmods.refinedstorage.common.autocrafting.autocrafter.AutocrafterData;
 import com.refinedmods.refinedstorage.common.autocrafting.autocrafter.AutocrafterExternalPatternSinkDetails;
 import com.refinedmods.refinedstorage.common.autocrafting.autocrafter.LockMode;
+import com.refinedmods.refinedstorage.common.autocrafting.autocrafter.TaskPersistence;
 import com.refinedmods.refinedstorage.common.content.Items;
 import com.refinedmods.refinedstorage.common.networking.NetworkNodeDetailsBuilderImpl;
 import com.refinedmods.refinedstorage.common.support.AbstractDirectionalBlock;
@@ -96,15 +92,12 @@ public class AdvancedAutocrafterBlockEntity extends AbstractBaseNetworkNodeConta
         }
       };
 
-  private static final Logger LOGGER = LoggerFactory.getLogger(AdvancedAutocrafterBlockEntity.class);
-
   private static final int MAX_CHAINED_AUTOCRAFTERS = 8;
   private static final Component TOOLTIP_PATTERNS = createTranslation("misc", "configuration.autocrafter.patterns");
   private static final String TAG_UPGRADES = "upgr";
   private static final String TAG_PATTERNS = "patterns";
   private static final String TAG_LOCK_MODE = "lm";
   private static final String TAG_PRIORITY = "pri";
-  private static final String TAG_TASKS = "tasks";
   private static final String TAG_VISIBLE_TO_THE_AUTOCRAFTER_MANAGER = "vaum";
   private static final String TAG_LOCKED = "locked";
   private static final String TAG_WAS_POWERED = "wp";
@@ -162,6 +155,7 @@ public class AdvancedAutocrafterBlockEntity extends AbstractBaseNetworkNodeConta
     this.mainNetworkNode.setDetailsProvider(this::getOrLoadDetails);
     this.mainNetworkNode.setSink(this);
     this.mainNetworkNode.setListener(this);
+    this.mainNetworkNode.setTaskContainerListener(this::setChanged);
     this.mainNetworkNode.onAddedIntoContainer(new AutocrafterParentContainer(this));
   }
 
@@ -324,27 +318,12 @@ public class AdvancedAutocrafterBlockEntity extends AbstractBaseNetworkNodeConta
         ItemContainerContents.fromItems(patternContainer.getItems()));
     output.store(TAG_UPGRADES, ItemContainerContents.CODEC,
         ItemContainerContents.fromItems(upgradeContainer.getItems()));
-    output.store(TAG_TASKS, TaskSnapshotCodecs.LIST_CODEC, collectTaskSnapshots());
+    TaskPersistence.save(output, mainNetworkNode.getTasks());
     output.putBoolean(TAG_LOCKED, locked);
     output.putBoolean(TAG_WAS_POWERED, wasPowered);
     if (id != null) {
       output.store(TAG_ID, UUIDUtil.CODEC, id.id());
     }
-  }
-
-  private List<TaskSnapshot> collectTaskSnapshots() {
-    final List<TaskSnapshot> snapshots = new ArrayList<>();
-    for (final Task task : mainNetworkNode.getTasks()) {
-      if (task instanceof TaskImpl taskImpl) {
-        try {
-          snapshots.add(taskImpl.createSnapshot());
-        } catch (final Exception e) {
-          LOGGER.error("Error while creating snapshot for task {} {}", task.getResource(), task.getAmount(),
-              e);
-        }
-      }
-    }
-    return snapshots;
   }
 
   @Override
@@ -360,9 +339,7 @@ public class AdvancedAutocrafterBlockEntity extends AbstractBaseNetworkNodeConta
     input.read(TAG_PATTERNS, ItemContainerContents.CODEC)
         .ifPresent(contents -> contents.copyInto(patternContainer.getItems()));
     input.read(TAG_UPGRADES, ItemContainerContents.CODEC).ifPresent(upgradeContainer::load);
-    input.read(TAG_TASKS, TaskSnapshotCodecs.LIST_CODEC)
-        .ifPresent(snapshots ->
-            snapshots.forEach(snapshot -> mainNetworkNode.addTask(new TaskImpl(snapshot))));
+    TaskPersistence.load(input, mainNetworkNode::addTask);
     this.locked = input.getBooleanOr(TAG_LOCKED, false);
     this.wasPowered = input.getBooleanOr(TAG_WAS_POWERED, false);
     if (level != null && !level.isClientSide()) {
